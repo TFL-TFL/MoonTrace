@@ -1,0 +1,19 @@
+{
+  "name": "yueji",
+  "version": "1.0.0",
+  "private": true,
+  "description": "月迹——离线可用的经期记录 PWA",
+  "type": "module",
+  "scripts": {
+    "icons": "node scripts/generate-icons.mjs",
+    "pwa-icons": "node scripts/render-pwa-icons.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "check": "node scripts/build.mjs && node scripts/check.mjs",
+    "test": "node --test tests/date.test.mjs tests/model.test.mjs tests/backup.test.mjs tests/icons.test.mjs",
+    "test:e2e": "node scripts/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="theme-color" content="#d4566f">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="月迹：只保存在本机的经期记录与预测工具，断网也能用。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="月迹">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <title>月迹 · 经期记录</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/lucide/calendar-heart.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/icon-180.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div id="app" class="app-shell">
+    <div class="boot" role="status">正在打开月迹…</div>
+  </div>
+  <div id="sheet-root"></div>
+  <div id="toast-root" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="noscript">月迹需要启用浏览器 JavaScript 才能记录与离线使用。</div></noscript>
+</body>
+</html>

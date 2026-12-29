@@ -1,0 +1,9 @@
+# 构建产物与本地临时文件（不进入版本库）
+dist/
+node_modules/
+.tmp/
+coverage/
+test-results/
+*.log
+.DS_Store
+Thumbs.db
