@@ -1,22 +1,16 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { findChrome, launchBrowser, sleep } from './browser.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const iconDir = join(root, 'src', 'assets', 'lucide');
 const outDir = join(root, 'src', 'assets', 'icons');
 const sourceSvg = readFileSync(join(iconDir, 'calendar-heart.svg'), 'utf8').trim();
-const chrome = process.env.YUEJI_CHROME || [
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-] .map((item) => item.trim()).find((item) => existsSync(item));
+const chromePath = findChrome();
 
-if (!chrome) {
+if (!chromePath) {
   console.error('未找到 Chrome。请设置 YUEJI_CHROME 后重新运行 npm run pwa-icons。');
   process.exit(1);
 }
@@ -55,25 +49,19 @@ function buildHtml(size, iconFraction) {
 }
 
 const workDir = mkdtempSync(join(tmpdir(), 'yueji-pwa-icons-'));
+const browser = await launchBrowser({ chromePath });
 try {
   for (const variant of variants) {
     const htmlPath = join(workDir, 'icon.html');
     const outputPath = join(outDir, variant.file);
     writeFileSync(htmlPath, buildHtml(variant.size, variant.iconFraction), 'utf8');
-    const result = spawnSync(chrome, [
-      '--headless=new',
-      '--disable-gpu',
-      '--hide-scrollbars',
-      '--no-first-run',
-      '--disable-extensions',
-      '--force-device-scale-factor=1',
-      '--window-size=' + variant.size + ',' + variant.size,
-      '--user-data-dir=' + join(workDir, 'profile'),
-      '--screenshot=' + outputPath,
-      pathToFileURL(htmlPath).href,
-    ], { encoding: 'utf8' });
-    if (result.status !== 0) {
-      throw new Error('Chrome 渲染失败：' + (result.stderr || '未知错误'));
+    const page = await browser.newPage({ viewport: { width: variant.size, height: variant.size, dpr: 1, mobile: false } });
+    try {
+      await page.navigate(pathToFileURL(htmlPath).href);
+      await sleep(80);
+      await page.screenshot(outputPath);
+    } finally {
+      await page.close();
     }
     const actual = pngSize(outputPath);
     if (actual.width !== variant.size || actual.height !== variant.size) {
@@ -82,5 +70,6 @@ try {
     console.log('已生成 ' + variant.file + '（' + actual.width + '×' + actual.height + '）');
   }
 } finally {
+  await browser.close().catch(() => {});
   rmSync(workDir, { recursive: true, force: true });
 }

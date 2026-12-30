@@ -55,12 +55,13 @@ check(html.includes('viewport-fit=cover'), 'index.html 缺少 viewport-fit=cover
 check(html.includes('apple-mobile-web-app-capable'), 'index.html 缺少 iOS PWA 标记');
 check(html.includes('lang="zh-CN"'), 'index.html 缺少 zh-CN');
 check(html.includes('href="./manifest.webmanifest"'), 'index.html 缺少 manifest 引用');
-check(html.includes('href="./assets/icons/icon-180.png"'), 'index.html 缺少 180 图标引用');
+check(html.includes('href="./assets/icons/icon-180.png?v=2"'), 'index.html 缺少 180 图标引用');
 for (const match of html.matchAll(/<script\b([^>]*)>/gi)) {
   check(/\bsrc\s*=/.test(match[1]), 'index.html 存在内联脚本');
 }
 for (const match of html.matchAll(/(?:href|src)="\.\/([^"#]+)"/g)) {
-  check(existsSync(join(srcDir, match[1])), 'index.html 引用了不存在的资源：' + match[1]);
+  const assetPath = match[1].split('?')[0];
+  check(existsSync(join(srcDir, assetPath)), 'index.html 引用了不存在的资源：' + match[1]);
 }
 
 const manifest = JSON.parse(read(join(srcDir, 'manifest.webmanifest')));
@@ -70,7 +71,7 @@ check(manifest.start_url === './' && manifest.scope === './', 'manifest start_ur
 check(Array.isArray(manifest.icons) && manifest.icons.length === 4, 'manifest 应包含 4 个图标');
 check(manifest.icons.some((item) => item.purpose === 'maskable'), 'manifest 缺少 maskable 图标');
 for (const icon of manifest.icons || []) {
-  const file = join(srcDir, icon.src.replace(/^\.\//, ''));
+  const file = join(srcDir, icon.src.replace(/^\.\//, '').replace(/\?.*$/, ''));
   check(existsSync(file), 'manifest 图标不存在：' + icon.src);
 }
 
